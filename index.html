@@ -8,10 +8,18 @@
 <meta property="og:title" content="ALTERNAL — A sound from the other side" />
 <meta property="og:description" content="Music production, mixing, and mastering that relocates the listener, not just plays in the background." />
 <meta property="og:type" content="website" />
+<meta property="og:url" content="https://alternal.vercel.app/" />
+<meta property="og:image" content="https://alternal.vercel.app/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="ALTERNAL wordmark inside a ring of violet and cyan particles" />
+<meta name="twitter:image" content="https://alternal.vercel.app/og.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="ALTERNAL — A sound from the other side" />
 <meta name="twitter:description" content="Music production, mixing, and mastering that relocates the listener, not just plays in the background." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -26,7 +34,12 @@
      when the page also has a nested overflow-y:auto region (Vault, Passages, etc.
      all have one) — forcing this onto its own stable GPU compositing layer is the
      standard fix for that specific class of bug. */
-  canvas{display:block;position:fixed;inset:0;z-index:0;transform:translateZ(0);will-change:transform;backface-visibility:hidden}
+  /* only the rift background is a fixed full-screen layer; the small waveform canvases
+     inside cards used to inherit this and got pinned over the card titles */
+  #c{display:block;position:fixed;inset:0;z-index:0;transform:translateZ(0);will-change:transform;backface-visibility:hidden}
+  /* once past the hero the rift sits behind text: dim it so copy stays readable */
+  #c{transition:opacity .8s ease}
+  body.in-section #c{opacity:.3}
 
   /* ── nav ── */
   nav{position:fixed;top:36px;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
@@ -102,7 +115,8 @@
   .track-panel{position:absolute;width:220px;height:150px;margin:-75px 0 0 -110px;
     background:rgba(20,18,28,.55);border:1px solid rgba(255,255,255,.12);border-radius:16px;
     padding:16px 18px;backdrop-filter:blur(10px);cursor:pointer;transition:opacity .45s,filter .45s,box-shadow .3s;
-    display:flex;flex-direction:column;justify-content:space-between;text-align:left;user-select:none}
+    display:flex;flex-direction:column;justify-content:space-between;text-align:left;user-select:none;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden}
   .track-panel:hover{border-color:rgba(139,92,246,.55);box-shadow:0 0 28px rgba(139,92,246,.22)}
   .track-panel.dim{opacity:.28;filter:blur(1.5px)}
   .track-panel.genre-dim{opacity:.2}
@@ -111,9 +125,9 @@
   .tp-role{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
   .tp-title{font-family:var(--display);font-size:16px;font-weight:500;color:#fff;margin-top:6px;line-height:1.3}
   .tp-dur{font-size:11px;color:var(--dim);margin-top:auto}
-  .tp-player{display:none;margin-top:10px}
-  .track-panel.active .tp-player{display:block}
-  .tp-wave{width:100%;height:34px;display:block}
+  .tp-player{display:block;margin-top:8px}
+  .tp-wave{width:100%;height:34px;display:none;cursor:pointer}
+  .track-panel.active .tp-wave{display:block}
   .tp-controls{display:flex;align-items:center;gap:10px;margin-top:6px}
   .tp-play{width:28px;height:28px;border-radius:50%;border:1px solid rgba(139,92,246,.6);background:rgba(139,92,246,.15);
     color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
@@ -262,6 +276,11 @@
     letter-spacing:.5px;text-transform:uppercase;color:var(--dim);cursor:pointer;transition:.2s;background:none}
   .filter-chip.active{background:rgba(139,92,246,.22);border-color:var(--violet);color:#fff}
   .vault-grid{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;max-width:780px;margin:18px 0;pointer-events:auto}
+  .vault-more-btn{pointer-events:auto;background:none;border:0;color:var(--dim);font:11px var(--sans);letter-spacing:1px;
+    text-transform:uppercase;cursor:pointer;margin:4px 0 2px;padding:6px 10px}
+  .vault-more-btn:hover{color:#fff}
+  .vault-more{width:100%;display:flex;flex-direction:column;align-items:center}
+  .vault-more[hidden]{display:none}
   .vault-collections{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0 6px;pointer-events:auto}
   .collection-chip{border:1px solid rgba(34,229,234,.22);border-radius:24px;padding:8px 16px;background:rgba(34,229,234,.05);
     color:var(--dim);font:500 10px var(--sans);letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:.2s}
@@ -395,6 +414,11 @@
     body.banner-dismissed :is(#beyond,#passages,#cta,#proof,#faq,#vault,#blog){padding-top:80px}
   }
 
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+    .kicker,h1.word,.sub,#scrollcue{opacity:1 !important;transform:none !important}
+  }
+
   /* ── mobile (phones / narrow viewports) ── */
   @media (max-width:700px){
     nav{padding:calc(12px + env(safe-area-inset-top)) 14px 12px;gap:10px}
@@ -509,6 +533,9 @@
   <h2 class="pg-h2">The Vault</h2>
   <div class="sc-note">Loops &amp; one-shots pulled from the same sessions as the tracks above — new packs added every month. Sample catalogue — real packs coming soon.</div>
   <div class="vault-access"><span class="vault-access-price">$12/mo</span> full Vault access, new packs monthly — or grab packs individually below</div>
+  <div class="vault-filters" id="vaultFilters"></div>
+  <button type="button" class="vault-more-btn" id="vaultMoreBtn" aria-expanded="false" aria-controls="vaultMore">More filters ▾</button>
+  <div class="vault-more" id="vaultMore" hidden>
   <div class="vault-collections" id="vaultCollections"></div>
   <div class="vault-discovery">
     <div class="vault-select"><label for="typeFilter">Sound type</label><select id="typeFilter"></select></div>
@@ -518,7 +545,7 @@
     <div class="vault-select"><label for="dawFilter">Works with</label><select id="dawFilter"></select></div>
     <div class="vault-results"><span id="vaultResultCount">6 packs available</span><button class="vault-reset" id="vaultReset">Reset filters</button></div>
   </div>
-  <div class="vault-filters" id="vaultFilters"></div>
+  </div>
   <div class="vault-grid" id="vaultGrid"></div>
   <div class="license-panel"><div class="license-mark">✓</div><div class="license-copy"><strong>Cleared for commercial releases</strong><span>Every Vault pack is royalty-free for music, video and client work after purchase. No recurring royalties or attribution required.</span><small>Preview licence terms — final terms coming soon.</small></div></div>
   <div class="vault-email-note">Get a free starter pack when it drops</div>
@@ -748,6 +775,7 @@ canvas.addEventListener('touchstart', e=>tuneStart(e.touches[0].clientX,e.touche
 canvas.addEventListener('touchmove', e=>tuneMove(e.touches[0].clientX,e.touches[0].clientY), {passive:true});
 canvas.addEventListener('touchend', tuneEnd);
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let t0 = performance.now();
 let crossed = false;
 let flying = false;
@@ -757,7 +785,7 @@ let analyser=null, analyserData=null;
 
 function animate(){
   requestAnimationFrame(animate);
-  const t = (performance.now()-t0)/1000;
+  const t = (performance.now()-t0)/1000 * (reducedMotion ? 0.25 : 1);
 
   tuneX += (tuneTargetX-tuneX)*0.08;
   tuneY += (tuneTargetY-tuneY)*0.08;
@@ -834,12 +862,19 @@ function hideSectionEl(el){
 function showSectionEl(el){
   el.style.visibility='visible'; el.style.opacity=1; el.style.pointerEvents='auto';
 }
+function setInSection(on){
+  if(document.body.classList.contains('in-section')===on) return;
+  document.body.classList.toggle('in-section', on);
+  // the dimmed background doesn't need retina resolution
+  renderer.setPixelRatio(on ? 1 : Math.min(window.devicePixelRatio,2));
+  resizeRenderer();
+}
 function goTo(key, pushHash){
   // cancel any in-flight fly-through so it can't override the destination we're setting
   flyToken++; flying=false; flash.style.opacity=0;
   if(key==='hero'){
     Object.values(sectionMap).forEach(hideSectionEl);
-    crossed=false; camera.position.z=14; hero.style.opacity=1;
+    crossed=false; camera.position.z=14; hero.style.opacity=1; setInSection(false);
     enterBtn.style.display='';   // Enter pill is a hero-only CTA
     deselectPanel();
   } else {
@@ -851,7 +886,7 @@ function goTo(key, pushHash){
       camera.position.z = 14-20;
     }
     enterBtn.style.display='none';   // hide hero CTA; the nav itself stays visible on every section
-    showSectionEl(target);
+    showSectionEl(target); setInSection(true);
   }
   setActiveNav(key);
   closeSiteMenu();
@@ -885,6 +920,7 @@ document.getElementById('bannerLink').addEventListener('click', e=>{ e.preventDe
 
 function flyThrough(){
   if(flying||crossed) return;
+  if(reducedMotion){ goTo('showcase'); return; }   // no warp animation for reduced-motion users
   flying=true; crossed=true;
   const myToken=++flyToken;
   hero.style.opacity=0;
@@ -899,7 +935,7 @@ function flyThrough(){
     flash.style.opacity = p<0.55 ? (p/0.55) : Math.max(0,1-((p-0.55)/0.45));
     if(p<1){ requestAnimationFrame(step); }
     else{
-      beyond.style.visibility='visible'; beyond.style.opacity=1; beyond.style.pointerEvents='auto';
+      beyond.style.visibility='visible'; beyond.style.opacity=1; beyond.style.pointerEvents='auto'; setInSection(true);
       if(location.hash!=='#showcase') history.pushState(null,'','#showcase');
       setActiveNav('showcase');
       flying=false;
@@ -1043,6 +1079,12 @@ const CREATORS={
   "Circuit Ghost":{initials:"CG",role:"Club producer · sound designer",story:"Circuit Ghost turns late-night hardware sessions into focused drums, synth movement and club-ready building blocks.",credits:"2 Vault packs",sounds:"84 sounds"},
   "North Arc":{initials:"NA",role:"Producer · rhythm specialist",story:"North Arc works at the edge of cinematic percussion and modern low-end, with every sound cut to survive a dense mix.",credits:"2 Vault packs",sounds:"95 sounds"},
 };
+const vaultMoreBtn=document.getElementById('vaultMoreBtn'), vaultMore=document.getElementById('vaultMore');
+vaultMoreBtn.addEventListener('click', ()=>{
+  const open=vaultMore.hidden; vaultMore.hidden=!open;
+  vaultMoreBtn.setAttribute('aria-expanded', String(open));
+  vaultMoreBtn.textContent = open ? 'Fewer filters ▴' : 'More filters ▾';
+});
 const vaultGrid=document.getElementById('vaultGrid'), vaultFilters=document.getElementById('vaultFilters');
 const vaultCollections=document.getElementById('vaultCollections'), vaultResultCount=document.getElementById('vaultResultCount');
 const typeFilter=document.getElementById('typeFilter'), bpmFilter=document.getElementById('bpmFilter'), keyFilter=document.getElementById('keyFilter');
@@ -1182,6 +1224,7 @@ let vaultLastT=null;
 function vaultTick(t){
   if(vaultLastT===null) vaultLastT=t;
   vaultLastT=t;
+  if(vault.style.visibility!=='visible'){ requestAnimationFrame(vaultTick); return; } // off-screen: skip ~37 canvas redraws
   packWaveCtxs.forEach((ctx,i)=>{ drawWave(ctx, PACKS[i].seed, t*0.001, packPlaying===i); });
   stemCtxs.forEach((packCtxs,pi)=>{
     packCtxs.forEach((ctx,si)=>{ drawWave(ctx, PACKS[pi].seed*10+si, t*0.001, stemPlaying.has(pi+'_'+si)); });
@@ -1294,23 +1337,26 @@ SERVICES.forEach(s=>{
 });
 
 /* ── showcase: transmissions cluster ── */
+/* duration (s) and 40-bar peak levels are precomputed from the MP3s (ffmpeg, channel 0,
+   max |sample| per bar, normalised) so the cards can show length and waveform without
+   downloading every track, and pressing play never waits on a full download. */
 const TRACKS=[
-  {title:"NONSTOP", file:"audio/nonstop.mp3", genre:"Uptempo"},
-  {title:"DEVISTATION", file:"audio/devistation.mp3", genre:"Bass"},
-  {title:"FALLING", file:"audio/falling.mp3", genre:"Melodic"},
-  {title:"ADHD", file:"audio/adhd.mp3", genre:"Experimental"},
-  {title:"STAY WITH ME", file:"audio/stay-with-me.mp3", genre:"R&B"},
-  {title:"HIT YA WIT DA", file:"audio/hit-ya-wit-da.mp3", genre:"Trap"},
-  {title:"NO ONE", file:"audio/no-one.mp3", genre:"Melodic"},
-  {title:"FEEL IT", file:"audio/feel-it.mp3", genre:"R&B"},
-  {title:"NOTHING IS REAL", file:"audio/nothing-is-real.mp3", genre:"Ambient"},
-  {title:"OH LA LA", file:"audio/oh-la-la.mp3", genre:"Pop"},
-  {title:"PULL THE WEAPON", file:"audio/pull-the-weapon.mp3", genre:"Bass"},
-  {title:"THE CHOSEN", file:"audio/the-chosen.mp3", genre:"Cinematic"},
+  {title:"NONSTOP", file:"audio/nonstop.mp3", genre:"Uptempo", duration:58.5, peaks:[0.84,0.99,0.76,0.79,0.82,0.82,0.84,0.93,0.86,0.84,0.87,1.0,0.81,0.77,0.83,0.78,0.77,0.73,0.69,0.69,0.67,0.66,0.66,0.64,0.63,0.61,0.69,0.7,0.63,0.82,0.82,0.83,0.78,0.71,0.76,0.73,0.72,0.78,0.74,0.74]},
+  {title:"DEVISTATION", file:"audio/devistation.mp3", genre:"Bass", duration:60.0, peaks:[0.99,0.82,0.94,0.93,0.84,0.91,0.94,0.97,0.92,0.94,0.9,0.93,0.89,0.82,0.79,0.7,0.67,0.57,0.7,0.72,0.95,0.9,0.89,0.86,0.85,0.82,1.0,0.73,0.71,0.63,0.83,0.75,0.79,0.79,0.75,0.75,0.77,0.67,0.61,0.48]},
+  {title:"FALLING", file:"audio/falling.mp3", genre:"Melodic", duration:78.0, peaks:[0.89,0.84,0.91,0.86,0.85,0.84,0.91,0.86,0.86,0.89,0.92,0.82,1.0,0.98,0.96,0.94,0.93,0.97,0.8,0.75,0.75,0.68,0.61,0.62,0.83,0.91,0.86,0.92,0.83,0.87,0.8,0.87,0.82,0.84,0.86,0.82,0.82,0.83,0.41,0.06]},
+  {title:"ADHD", file:"audio/adhd.mp3", genre:"Experimental", duration:108.0, peaks:[0.99,0.86,1.0,0.85,0.84,0.81,0.85,0.82,0.76,0.76,0.75,0.72,0.72,0.74,0.75,0.73,0.68,0.64,0.61,0.57,0.61,0.54,0.69,0.72,0.72,0.71,0.66,0.59,0.67,0.73,0.74,0.72,0.69,0.69,0.71,0.69,0.7,0.67,0.6,0.27]},
+  {title:"STAY WITH ME", file:"audio/stay-with-me.mp3", genre:"R&B", duration:131.3, peaks:[0.86,0.99,1.0,0.93,0.88,0.81,0.74,0.79,0.77,0.75,0.72,0.7,0.7,0.73,0.72,0.73,0.67,0.73,0.68,0.7,0.64,0.61,0.66,0.69,0.64,0.68,0.68,0.68,0.65,0.69,0.7,0.73,0.69,0.71,0.72,0.71,0.69,0.7,0.62,0.14]},
+  {title:"HIT YA WIT DA", file:"audio/hit-ya-wit-da.mp3", genre:"Trap", duration:82.3, peaks:[0.69,0.65,0.56,0.74,0.56,0.62,1.0,0.96,0.98,0.9,0.88,0.84,0.87,0.93,0.9,0.89,0.92,0.88,0.83,0.82,0.85,0.86,0.95,0.94,0.79,0.79,0.72,0.76,0.85,0.83,0.79,0.77,0.74,0.72,0.77,0.73,0.85,0.83,0.71,0.59]},
+  {title:"NO ONE", file:"audio/no-one.mp3", genre:"Melodic", duration:66.0, peaks:[0.88,0.6,0.82,1.0,0.85,0.68,0.59,0.59,0.56,0.59,0.56,0.59,0.58,0.57,0.57,0.53,0.47,0.48,0.47,0.48,0.45,0.57,0.61,0.6,0.61,0.6,0.58,0.55,0.58,0.59,0.62,0.65,0.53,0.57,0.54,0.54,0.53,0.13,0.04,0.02]},
+  {title:"FEEL IT", file:"audio/feel-it.mp3", genre:"R&B", duration:117.0, peaks:[0.97,0.95,0.99,0.91,1.0,0.85,0.88,0.86,0.83,0.66,0.68,0.65,0.81,0.83,0.82,0.8,0.85,0.86,0.8,0.81,0.74,0.77,0.74,0.84,0.8,0.8,0.8,0.77,0.61,0.63,0.79,0.84,0.79,0.83,0.77,0.77,0.83,0.82,0.81,0.51]},
+  {title:"NOTHING IS REAL", file:"audio/nothing-is-real.mp3", genre:"Ambient", duration:96.0, peaks:[0.95,0.68,0.98,0.91,0.73,1.0,0.99,1.0,0.94,0.95,0.94,0.89,0.9,0.87,0.84,0.89,0.85,0.84,0.82,0.88,0.82,0.73,0.77,0.7,0.56,0.95,0.84,0.81,0.83,0.82,0.79,0.81,0.76,0.75,0.73,0.76,0.63,0.64,0.66,0.69]},
+  {title:"OH LA LA", file:"audio/oh-la-la.mp3", genre:"Pop", duration:69.0, peaks:[0.97,0.8,0.74,0.93,0.87,0.84,0.8,0.78,0.8,0.75,0.76,0.73,0.73,0.72,0.66,0.69,0.58,0.63,0.61,0.62,1.0,0.87,0.9,0.85,0.83,0.83,0.82,0.63,0.55,0.68,0.73,0.72,0.71,0.7,0.68,0.68,0.66,0.58,0.48,0.36]},
+  {title:"PULL THE WEAPON", file:"audio/pull-the-weapon.mp3", genre:"Bass", duration:131.2, peaks:[1.0,0.96,0.94,0.95,1.0,0.93,0.84,0.78,0.71,0.66,0.58,0.71,0.82,0.73,0.72,0.69,0.69,0.68,0.77,0.72,0.73,0.69,0.69,0.67,0.61,0.53,0.52,0.62,0.77,0.8,0.7,0.65,0.69,0.71,0.68,0.7,0.65,0.68,0.67,0.6]},
+  {title:"THE CHOSEN", file:"audio/the-chosen.mp3", genre:"Cinematic", duration:161.1, peaks:[0.97,1.0,0.85,0.77,0.91,0.94,0.89,0.8,0.82,0.76,0.73,0.77,0.7,0.76,0.4,0.39,0.66,0.65,0.68,0.64,0.67,0.77,0.72,0.8,0.69,0.72,0.76,0.7,0.72,0.7,0.66,0.64,0.77,0.75,0.74,0.73,0.71,0.72,0.74,0.18]},
 ];
 const scStage=document.getElementById('scStage'), scWrap=document.getElementById('scWrap'), scHint=document.getElementById('scHint');
 const RADIUS=380;
-let stageRot=0, targetStageRot=0, autoRotate=true, activeIdx=null, dragging=false, dragMoved=false, dragStartX=0, dragStartRot=0;
+let stageRot=0, targetStageRot=0, autoRotate=!reducedMotion, activeIdx=null, dragging=false, dragMoved=false, dragStartX=0, dragStartRot=0;
 let panelEls=[], waveCtxs=[], playing=[], tpWaveEls=[];
 
 /* real audio engine: real playback + real waveforms decoded from the actual files */
@@ -1409,15 +1455,40 @@ function addToQueue(idx){
 async function playTrack(idx){
   const btn=panelEls[idx]?.querySelector('.tp-play');
   if(currentTrackIdx!==null&&currentTrackIdx!==idx){
-    const prevBtn=panelEls[currentTrackIdx]?.querySelector('.tp-play'); if(prevBtn) prevBtn.textContent='▶';
+    const prevBtn=panelEls[currentTrackIdx]?.querySelector('.tp-play'); if(prevBtn){ prevBtn.textContent='▶'; prevBtn.removeAttribute('aria-busy'); }
   }
   try{
-    if(currentTrackIdx!==idx){ sharedAudio.src=TRACKS[idx].file; currentTrackIdx=idx; await ensurePeaks(idx); }
-    ensureAnalyser(); if(audioCtx.state==='suspended') await audioCtx.resume(); await sharedAudio.play();
-    if(btn) btn.textContent='❚❚'; queuePlay.textContent='❚❚';
+    if(currentTrackIdx!==idx){
+      sharedAudio.src=TRACKS[idx].file; currentTrackIdx=idx;
+      if(!TRACKS[idx].peaks) ensurePeaks(idx).catch(err=>console.error('Waveform unavailable',err)); // background only
+    }
+    // start playback inside the user's tap (iOS refuses play() after an await on a download)
+    ensureAnalyser();
+    const resumed = audioCtx.state==='suspended' ? audioCtx.resume() : null;
+    if(btn){ btn.textContent='…'; btn.setAttribute('aria-busy','true'); }
+    queuePlay.textContent='…';
+    const started = sharedAudio.play();
+    if(resumed) await resumed;
+    await started;
+    if(btn){ btn.textContent='❚❚'; btn.removeAttribute('aria-busy'); } queuePlay.textContent='❚❚';
     const queuedPos=auditionQueue.indexOf(idx); if(queuedPos>=0) queueCursor=queuedPos;
     renderQueue();
-  }catch(err){ if(btn) btn.textContent='▶'; queuePlay.textContent='▶'; console.error('Unable to play track',err); }
+    setMediaSession(idx);
+  }catch(err){ if(btn){ btn.textContent='▶'; btn.removeAttribute('aria-busy'); } queuePlay.textContent='▶'; console.error('Unable to play track',err); }
+}
+/* lock-screen / headset controls */
+function setMediaSession(idx){
+  if(!('mediaSession' in navigator)) return;
+  try{
+    navigator.mediaSession.metadata = new MediaMetadata({title:TRACKS[idx].title, artist:'Alternal'});
+  }catch(e){}
+}
+if('mediaSession' in navigator){
+  const ms=navigator.mediaSession, safe=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(e){} };
+  safe('play', ()=>{ if(currentTrackIdx!==null) playTrack(currentTrackIdx); });
+  safe('pause', ()=>{ sharedAudio.pause(); const b=panelEls[currentTrackIdx]?.querySelector('.tp-play'); if(b) b.textContent='▶'; queuePlay.textContent='▶'; });
+  safe('previoustrack', ()=>{ if(auditionQueue.length) playQueueStep(-1); else if(currentTrackIdx!==null) playTrack((currentTrackIdx+TRACKS.length-1)%TRACKS.length); });
+  safe('nexttrack', ()=>{ if(auditionQueue.length) playQueueStep(1); else if(currentTrackIdx!==null) playTrack((currentTrackIdx+1)%TRACKS.length); });
 }
 function playQueueStep(delta){
   if(!auditionQueue.length) return;
@@ -1464,9 +1535,8 @@ TRACKS.forEach((tr,i)=>{
     <div class="tp-player">
       <canvas class="tp-wave" width="180" height="34"></canvas>
       <div class="tp-controls">
-        <button class="tp-play" data-idx="${i}">▶</button>
-        <span style="font-size:10px;color:#8a879a;letter-spacing:.5px">tap to play</span>
-        <button class="tp-queue" data-idx="${i}">＋ queue</button>
+        <button type="button" class="tp-play" data-idx="${i}" aria-label="Play ${tr.title}">▶</button>
+                <button type="button" class="tp-queue" data-idx="${i}" aria-label="Add ${tr.title} to the audition queue">＋ queue</button>
       </div>
     </div>`;
   el.addEventListener('click', (e)=>{
@@ -1481,8 +1551,19 @@ TRACKS.forEach((tr,i)=>{
   waveCtxs.push(tpWaveEl.getContext('2d'));
   playing.push(false);
 });
-// Draw lightweight placeholders now; fetch/decode a track only after the user asks to play it.
-TRACKS.forEach((tr,i)=>{ drawWave(waveCtxs[i], i+21, 0, false); });
+// click / tap the waveform to jump to that point
+tpWaveEls.forEach((cv,i)=>cv.addEventListener('click', e=>{
+  e.stopPropagation();
+  const r=cv.getBoundingClientRect(); const ratio=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+  const seek=()=>{ if(sharedAudio.duration) sharedAudio.currentTime=ratio*sharedAudio.duration; };
+  if(currentTrackIdx===i){ seek(); if(sharedAudio.paused) playTrack(i); }
+  else { sharedAudio.addEventListener('loadedmetadata', seek, {once:true}); playTrack(i); }
+}));
+// Real waveforms and lengths come from the precomputed data; fall back to a placeholder if missing.
+TRACKS.forEach((tr,i)=>{
+  if(tr.peaks){ drawRealWave(waveCtxs[i], tr.peaks, 0); panelEls[i].querySelector('.tp-dur').textContent=fmtTime(tr.duration); }
+  else drawWave(waveCtxs[i], i+21, 0, false);
+});
 
 scStage.addEventListener('click', e=>{
   if(e.target===scStage && activeIdx!==null) deselectPanel();
@@ -1496,12 +1577,12 @@ function selectPanel(i){
     el.classList.toggle('active', j===i);
     el.classList.toggle('dim', j!==i);
   });
-  scHint.textContent='click background to close · space to play';
+  scHint.textContent='click the background to close · click the waveform to jump';
   syncCanvasSize(tpWaveEls[i]);
   if(TRACKS[i].peaks) drawRealWave(waveCtxs[i], TRACKS[i].peaks, currentTrackIdx===i ? null : 0);
 }
 function deselectPanel(){
-  activeIdx=null; autoRotate=true;
+  activeIdx=null; autoRotate=!reducedMotion;
   panelEls.forEach(el=>{ el.classList.remove('active'); el.classList.remove('dim'); });
   scHint.textContent='drag to orbit · click to open';
   sharedAudio.pause();
@@ -1512,6 +1593,7 @@ scStage.addEventListener('click', async e=>{
   const btn=e.target.closest('.tp-play');
   if(!btn) return;
   const idx=parseInt(btn.dataset.idx,10);
+  if(activeIdx!==idx) selectPanel(idx);
   if(currentTrackIdx===idx && !sharedAudio.paused){
     sharedAudio.pause();
     btn.textContent='▶';
@@ -1564,6 +1646,7 @@ function scTick(t){
   if(scLastT===null) scLastT=t;
   const dt=(t-scLastT)/1000; // seconds
   scLastT=t;
+  if(beyond.style.visibility!=='visible'){ requestAnimationFrame(scTick); return; }
   if(autoRotate && activeIdx===null){ targetStageRot += dt*6; } // 6 deg/sec — slow, calm drift
   stageRot += (targetStageRot-stageRot)*0.12;
   scStage.style.transform=`translate(-50%,-50%) rotateY(${stageRot}deg)`;
