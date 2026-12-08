@@ -373,6 +373,14 @@
   .queue-item{border:1px solid rgba(255,255,255,.1);border-radius:8px;background:none;color:var(--dim);font:10.5px var(--sans);padding:6px 8px;white-space:nowrap;cursor:pointer}
   .queue-item.active{color:#fff;border-color:var(--cyan);background:rgba(34,229,234,.08)}
   .queue-clear{background:none;border:0;color:var(--dim);font-size:14px;cursor:pointer;flex:none}
+  /* now-playing bar: progress line, time, room for the bar under section content */
+  .audition-queue{overflow:hidden}
+  .queue-progress{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.08)}
+  #queueProgress{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#22e5ea);transition:width .25s linear}
+  .queue-time{font-size:10.5px;color:#8a879a;margin-top:2px;font-variant-numeric:tabular-nums}
+  .queue-clear[hidden]{display:none}
+  body.player-open :is(#beyond,#passages,#cta,#proof,#faq,#vault,#blog){padding-bottom:96px}
+  @media (prefers-reduced-motion: reduce){#queueProgress{transition:none}}
   .tp-queue{margin-left:auto;border:0;background:none;color:var(--dim);font:10.5px var(--sans);cursor:pointer;text-transform:uppercase;letter-spacing:.5px}
   .tp-queue:hover,.tp-queue.queued{color:var(--cyan)}
   .vault-email{display:flex;gap:8px;margin:20px 0 6px;max-width:340px;width:100%;pointer-events:auto}
@@ -681,10 +689,11 @@
   <div class="creator-card"><button type="button" class="creator-close" id="creatorClose" aria-label="Close creator profile">×</button><div id="creatorContent"></div></div>
 </div>
 
-<div class="audition-queue" id="auditionQueue" aria-live="polite">
-  <div class="queue-controls"><button class="queue-btn" id="queuePrev" aria-label="Previous track">‹</button><button class="queue-btn" id="queuePlay" aria-label="Play or pause">▶</button><button class="queue-btn" id="queueNext" aria-label="Next track">›</button></div>
-  <div class="queue-now"><div class="queue-label">Audition queue</div><div class="queue-title" id="queueTitle">Choose a transmission</div></div>
-  <div class="queue-list" id="queueList"></div><button class="queue-clear" id="queueClear" aria-label="Clear audition queue">×</button>
+<div class="audition-queue" id="auditionQueue" role="region" aria-label="Music player">
+  <div class="queue-controls"><button type="button" class="queue-btn" id="queuePrev" aria-label="Previous track">‹</button><button type="button" class="queue-btn" id="queuePlay" aria-label="Play">▶</button><button type="button" class="queue-btn" id="queueNext" aria-label="Next track">›</button></div>
+  <div class="queue-now"><div class="queue-label" id="queueLabel">Now playing</div><div class="queue-title" id="queueTitle" aria-live="polite">Choose a track</div><div class="queue-time" id="queueTime">0:00</div></div>
+  <div class="queue-list" id="queueList"></div><button type="button" class="queue-clear" id="queueClear" hidden aria-label="Clear up-next list">×</button>
+  <div class="queue-progress" aria-hidden="true"><div id="queueProgress"></div></div>
 </div>
 
 <!-- three.js r128, served from this site (vendor/) so a blocked or slow CDN can't take the whole page down -->
@@ -1476,11 +1485,34 @@ function drawRealWave(ctx, peaks, progress){
     ctx.fillRect(x, h-barH, bw-2, barH);
   });
 }
+const queueLabel=document.getElementById('queueLabel'), queueProgress=document.getElementById('queueProgress'), queueTime=document.getElementById('queueTime'), queueClear=document.getElementById('queueClear');
+
+/* one place decides what every play button shows: ▶ paused, … loading, ❚❚ playing */
+function syncPlayButtons(){
+  const loading = currentTrackIdx!==null && !sharedAudio.paused && sharedAudio.readyState<3; // HAVE_FUTURE_DATA
+  const playing = currentTrackIdx!==null && !sharedAudio.paused;
+  panelEls.forEach((panel,i)=>{
+    const btn=panel.querySelector('.tp-play'); if(!btn) return;
+    const mine = i===currentTrackIdx;
+    btn.textContent = mine && loading ? '…' : (mine && playing ? '❚❚' : '▶');
+    if(mine && loading) btn.setAttribute('aria-busy','true'); else btn.removeAttribute('aria-busy');
+  });
+  queuePlay.textContent = loading ? '…' : (playing ? '❚❚' : '▶');
+  queuePlay.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+['play','playing','waiting'].forEach(ev=>sharedAudio.addEventListener(ev, ()=>{ syncPlayButtons(); renderQueue(); }));
+sharedAudio.addEventListener('pause', ()=>{ syncPlayButtons(); renderQueue(); });
+
 sharedAudio.addEventListener('timeupdate', ()=>{
-  if(currentTrackIdx===null || !TRACKS[currentTrackIdx].peaks) return;
-  const ctx=waveCtxs[currentTrackIdx];
-  const progress = sharedAudio.duration ? sharedAudio.currentTime/sharedAudio.duration : 0;
-  drawRealWave(ctx, TRACKS[currentTrackIdx].peaks, progress);
+  if(currentTrackIdx!==null && TRACKS[currentTrackIdx].peaks){
+    const ctx=waveCtxs[currentTrackIdx];
+    const progress = sharedAudio.duration ? sharedAudio.currentTime/sharedAudio.duration : 0;
+    drawRealWave(ctx, TRACKS[currentTrackIdx].peaks, progress);
+  }
+  if(Number.isFinite(sharedAudio.duration)){
+    queueProgress.style.width=(sharedAudio.currentTime/sharedAudio.duration*100)+'%';
+    queueTime.textContent=fmtTime(sharedAudio.currentTime)+' / '+fmtTime(sharedAudio.duration);
+  }
 });
 sharedAudio.addEventListener('ended', ()=>{
   const btn=panelEls[currentTrackIdx]?.querySelector('.tp-play');
@@ -1488,14 +1520,18 @@ sharedAudio.addEventListener('ended', ()=>{
   if(currentTrackIdx!==null && TRACKS[currentTrackIdx].peaks){
     drawRealWave(waveCtxs[currentTrackIdx], TRACKS[currentTrackIdx].peaks, 0);
   }
-  queuePlay.textContent='▶';
   if(auditionQueue.length>1) playQueueStep(1);
 });
 
 function renderQueue(){
-  auditionQueueEl.classList.toggle('open',auditionQueue.length>0);
+  const open = currentTrackIdx!==null || auditionQueue.length>0;
+  auditionQueueEl.classList.toggle('open', open);
+  document.body.classList.toggle('player-open', open);
+  queueLabel.textContent = currentTrackIdx!==null ? 'Now playing' : 'Up next';
+  queueClear.hidden = auditionQueue.length===0;
   queueList.innerHTML=auditionQueue.map((idx,pos)=>`<button class="queue-item${pos===queueCursor?' active':''}" data-pos="${pos}">${TRACKS[idx].title}</button>`).join('');
-  const active=auditionQueue[queueCursor]; queueTitle.textContent=active===undefined?'Choose a transmission':TRACKS[active].title;
+  const active=auditionQueue[queueCursor];
+  queueTitle.textContent = currentTrackIdx!==null ? TRACKS[currentTrackIdx].title : (active!==undefined ? TRACKS[active].title : 'Choose a track');
   panelEls.forEach((panel,idx)=>panel.querySelector('.tp-queue')?.classList.toggle('queued',auditionQueue.includes(idx)));
 }
 function addToQueue(idx){
@@ -1506,9 +1542,6 @@ function addToQueue(idx){
 }
 async function playTrack(idx){
   const btn=panelEls[idx]?.querySelector('.tp-play');
-  if(currentTrackIdx!==null&&currentTrackIdx!==idx){
-    const prevBtn=panelEls[currentTrackIdx]?.querySelector('.tp-play'); if(prevBtn){ prevBtn.textContent='▶'; prevBtn.removeAttribute('aria-busy'); }
-  }
   try{
     if(currentTrackIdx!==idx){
       sharedAudio.src=TRACKS[idx].file; currentTrackIdx=idx;
@@ -1522,11 +1555,10 @@ async function playTrack(idx){
     const started = sharedAudio.play();
     if(resumed) await resumed;
     await started;
-    if(btn){ btn.textContent='❚❚'; btn.removeAttribute('aria-busy'); } queuePlay.textContent='❚❚';
     const queuedPos=auditionQueue.indexOf(idx); if(queuedPos>=0) queueCursor=queuedPos;
     renderQueue();
     setMediaSession(idx);
-  }catch(err){ if(btn){ btn.textContent='▶'; btn.removeAttribute('aria-busy'); } queuePlay.textContent='▶'; console.error('Unable to play track',err); }
+  }catch(err){ syncPlayButtons(); console.error('Unable to play track',err); }
 }
 /* lock-screen / headset controls */
 function setMediaSession(idx){
@@ -1538,26 +1570,30 @@ function setMediaSession(idx){
 if('mediaSession' in navigator){
   const ms=navigator.mediaSession, safe=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(e){} };
   safe('play', ()=>{ if(currentTrackIdx!==null) playTrack(currentTrackIdx); });
-  safe('pause', ()=>{ sharedAudio.pause(); const b=panelEls[currentTrackIdx]?.querySelector('.tp-play'); if(b) b.textContent='▶'; queuePlay.textContent='▶'; });
-  safe('previoustrack', ()=>{ if(auditionQueue.length) playQueueStep(-1); else if(currentTrackIdx!==null) playTrack((currentTrackIdx+TRACKS.length-1)%TRACKS.length); });
-  safe('nexttrack', ()=>{ if(auditionQueue.length) playQueueStep(1); else if(currentTrackIdx!==null) playTrack((currentTrackIdx+1)%TRACKS.length); });
+  safe('pause', ()=>{ sharedAudio.pause(); });
+  safe('previoustrack', ()=>stepTrack(-1));
+  safe('nexttrack', ()=>stepTrack(1));
+}
+function stepTrack(delta){
+  if(auditionQueue.length) playQueueStep(delta);
+  else if(currentTrackIdx!==null) playTrack((currentTrackIdx+delta+TRACKS.length)%TRACKS.length);
 }
 function playQueueStep(delta){
   if(!auditionQueue.length) return;
   queueCursor=(queueCursor+delta+auditionQueue.length)%auditionQueue.length; renderQueue(); playTrack(auditionQueue[queueCursor]);
 }
-document.getElementById('queuePrev').addEventListener('click',()=>playQueueStep(-1));
-document.getElementById('queueNext').addEventListener('click',()=>playQueueStep(1));
+document.getElementById('queuePrev').addEventListener('click',()=>stepTrack(-1));
+document.getElementById('queueNext').addEventListener('click',()=>stepTrack(1));
 queuePlay.addEventListener('click',()=>{
-  if(!auditionQueue.length) return;
-  const idx=auditionQueue[queueCursor];
-  if(currentTrackIdx===idx&&!sharedAudio.paused){
-    sharedAudio.pause(); const activeBtn=panelEls[idx]?.querySelector('.tp-play'); if(activeBtn) activeBtn.textContent='▶'; queuePlay.textContent='▶';
+  const target = currentTrackIdx!==null ? currentTrackIdx : auditionQueue[queueCursor];
+  if(target===undefined) return;
+  if(target===currentTrackIdx && !sharedAudio.paused){
+    sharedAudio.pause();
   }
-  else playTrack(idx);
+  else playTrack(target);
 });
 queueList.addEventListener('click',e=>{ const item=e.target.closest('.queue-item'); if(!item) return; queueCursor=Number(item.dataset.pos); renderQueue(); playTrack(auditionQueue[queueCursor]); });
-document.getElementById('queueClear').addEventListener('click',()=>{ sharedAudio.pause(); auditionQueue=[]; queueCursor=-1; queuePlay.textContent='▶'; renderQueue(); });
+queueClear.addEventListener('click',()=>{ auditionQueue=[]; queueCursor=-1; renderQueue(); });
 
 const scFilters=document.getElementById('scFilters');
 const SC_GENRES=['All', ...new Set(TRACKS.map(t=>t.genre))];
@@ -1637,7 +1673,7 @@ function deselectPanel(){
   activeIdx=null; autoRotate=!reducedMotion;
   panelEls.forEach(el=>{ el.classList.remove('active'); el.classList.remove('dim'); });
   scHint.textContent='drag to orbit · click to open';
-  sharedAudio.pause();
+  // closing a card no longer stops the music: the now-playing bar keeps control of it
 }
 scStage.addEventListener('click', async e=>{
   const queueBtn=e.target.closest('.tp-queue');
