@@ -22,6 +22,7 @@ global.document = {
   getElementById(id){ return new FakeEl('div'); },
   querySelectorAll(sel){ return sel==='.navlinks [data-nav]' ? [new FakeEl('span'),new FakeEl('span'),new FakeEl('span')] : []; },
   createElement(tag){ return new FakeEl(tag); },
+  querySelector(){ return new FakeEl('div'); },
   addEventListener(){},
   body: new FakeEl('body'),
 };
@@ -49,5 +50,5 @@ global.THREE = {
   AdditiveBlending: 1,
 };
 global.location = { hash: '', pathname: '/', search: '' };
-global.history = { pushState(){} };
+global.history = { pushState(){}, replaceState(){} };
 global.localStorage = { getItem(){return null;}, setItem(){}, removeItem(){} };
