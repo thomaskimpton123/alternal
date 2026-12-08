@@ -10,6 +10,7 @@ class FakeEl {
     this.width=300; this.height=150; }
   addEventListener(ev,fn){ (this._listeners[ev] ||= []).push(fn); }
   removeEventListener(){}
+  setAttribute(){} removeAttribute(){} getAttribute(){ return null; } focus(){}
   appendChild(c){ this.children.push(c); return c; }
   querySelector(){ return new FakeEl('div'); }
   querySelectorAll(){ return []; }
@@ -19,7 +20,7 @@ class FakeEl {
 }
 global.document = {
   getElementById(id){ return new FakeEl('div'); },
-  querySelectorAll(sel){ return sel==='.navlinks span' ? [new FakeEl('span'),new FakeEl('span'),new FakeEl('span')] : []; },
+  querySelectorAll(sel){ return sel==='.navlinks [data-nav]' ? [new FakeEl('span'),new FakeEl('span'),new FakeEl('span')] : []; },
   createElement(tag){ return new FakeEl(tag); },
   addEventListener(){},
   body: new FakeEl('body'),
