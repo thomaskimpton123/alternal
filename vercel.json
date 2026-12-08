@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/:section(music|vault|services|reviews|contact|faq|notes)", "destination": "/index.html" }
+  ]
+}

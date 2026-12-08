@@ -17,9 +17,12 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="ALTERNAL — A sound from the other side" />
 <meta name="twitter:description" content="Music production, mixing, and mastering that relocates the listener, not just plays in the background." />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#050507">
+<link rel="canonical" id="canonical" href="https://alternal.vercel.app/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -39,6 +42,8 @@
   #c{display:block;position:fixed;inset:0;z-index:0;transform:translateZ(0);will-change:transform;backface-visibility:hidden}
   /* once past the hero the rift sits behind text: dim it so copy stays readable */
   #c{transition:opacity .8s ease}
+  body.no-webgl #c{display:none}
+  body.no-webgl{background:radial-gradient(ellipse at 50% 45%,rgba(139,92,246,.16),transparent 60%),var(--bg)}
   body.in-section #c{opacity:.3}
 
   /* ── nav ── */
@@ -97,7 +102,9 @@
   /* ── the other side ── */
   #beyond{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .8s ease}
-  #beyond .tag{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);margin-bottom:18px}
+  /* every section kicker matches its nav name and shares one style (it used to apply only on Music) */
+  .tag{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);margin-bottom:18px}
+  .hint-touch{display:none}
   #beyond h2{font-family:var(--display);font-size:clamp(28px,5vw,48px);font-weight:500;margin:0 0 16px;color:#fff}
   #beyond p{color:var(--dim);font-size:14px;max-width:420px;line-height:1.7;margin:0 0 30px}
   #rewind{pointer-events:auto;border:1px solid rgba(255,255,255,.15);border-radius:30px;padding:11px 26px;
@@ -107,7 +114,7 @@
 
   /* ── showcase: transmissions ── */
   #beyond{padding:70px 20px 40px;justify-content:flex-start}
-  .sc-note{font-size:12px;color:#5a5768;margin-top:-6px;margin-bottom:8px;max-width:420px}
+  .sc-note{font-size:12px;color:var(--dim);margin-top:-6px;margin-bottom:8px;max-width:420px}
   .showcase-wrap{position:relative;width:100%;max-width:900px;height:340px;perspective:1500px;
     margin:18px 0 26px;pointer-events:auto;touch-action:none}
   .showcase-stage{position:absolute;inset:0;transform-style:preserve-3d;left:50%;top:50%;
@@ -122,7 +129,7 @@
   .track-panel.genre-dim{opacity:.2}
   .track-panel.active{background:rgba(20,18,28,.78);border-color:rgba(139,92,246,.7);
     box-shadow:0 0 50px rgba(139,92,246,.35);z-index:5}
-  .tp-role{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
+  .tp-role{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
   .tp-title{font-family:var(--display);font-size:16px;font-weight:500;color:#fff;margin-top:6px;line-height:1.3}
   .tp-dur{font-size:11px;color:var(--dim);margin-top:auto}
   .tp-player{display:block;margin-top:8px}
@@ -141,7 +148,7 @@
     background:rgba(139,92,246,.1);cursor:pointer;transition:.25s}
   #scNext:hover,#pgNext:hover,#vaultNext:hover,#proofNext:hover,#toFaq:hover,#toFaqDirect:hover{background:rgba(139,92,246,.28);box-shadow:0 0 20px rgba(139,92,246,.35)}
   .sc-actions{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap;justify-content:center}
-  .sc-hint{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#4a4756;margin-top:14px}
+  .sc-hint{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-top:14px}
 
   /* ── passages ── */
   #passages{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -175,13 +182,13 @@
   .pg-knob-indicator{position:absolute;top:5px;left:50%;width:2px;height:13px;
     background:var(--cyan);transform-origin:1px 18px;transform:translateX(-50%) rotate(0deg);
     border-radius:2px;box-shadow:0 0 6px rgba(34,229,234,.8);pointer-events:none}
-  .pg-knob-label{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:#5a5768;
+  .pg-knob-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);
     text-align:center;margin-top:7px}
   .pg-list{list-style:none;padding:0;margin:0;font-size:11.5px;color:#d9d3f0;text-align:left;
     max-height:0;overflow:hidden;transition:max-height .4s ease,margin .4s ease;width:100%}
   .passage-card.expanded .pg-list{max-height:200px;margin-top:16px}
   .pg-list li{padding:5px 0 5px 16px;position:relative}
-  .pg-list li::before{content:"◆";position:absolute;left:0;color:var(--violet);font-size:8px;top:9px}
+  .pg-list li::before{content:"◆";position:absolute;left:0;color:var(--violet);font-size:10px;top:9px}
 
   /* ── cta + form ── */
   #cta{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -190,7 +197,7 @@
     max-width:600px;line-height:1.18}
   .cta-sub{font-size:14px;color:var(--dim);max-width:400px;margin:0 0 30px}
   .proposal-preview{margin-top:26px;width:100%;max-width:340px}
-  .proposal-preview-label{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:#5a5768;margin-bottom:8px}
+  .proposal-preview-label{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
   .proposal-card{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;
     background:rgba(20,18,28,.4);text-align:left}
   .proposal-head{display:flex;align-items:center;justify-content:space-between}
@@ -207,14 +214,14 @@
   #cta.showform .cta-ask{display:none}
   #cta.showform .form-panel{display:block}
   .f-field{margin-bottom:15px}
-  .f-field label{display:block;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:#6f6b80;margin-bottom:6px}
+  .f-field label{display:block;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:#6f6b80;margin-bottom:6px}
   .f-field input,.f-field select,.f-field textarea{width:100%;background:transparent;border:none;
     border-bottom:1px solid rgba(255,255,255,.18);color:#fff;font-size:14px;padding:7px 2px;
     font-family:var(--sans);outline:none;transition:border-color .2s}
   .f-field input:focus,.f-field select:focus,.f-field textarea:focus{border-color:var(--violet)}
   .f-field select option{background:#0a0810}
   .f-field textarea{resize:vertical;min-height:56px}
-  .form-note{font-size:10px;color:#5a5768;margin:-6px 0 16px}
+  .form-note{font-size:10px;color:var(--dim);margin:-6px 0 16px}
   .f-submit{width:100%;margin-top:4px}
   .confirm{display:none;text-align:center;padding:16px 0}
   #cta.confirmed .form-panel form{display:none}
@@ -254,7 +261,7 @@
   footer.site-footer{margin-top:40px;padding-top:26px;border-top:1px solid rgba(255,255,255,.08);width:100%;max-width:520px;
     display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:auto}
   .footer-glyph{width:20px;height:20px;opacity:.5}
-  .footer-line{font-size:11px;color:#5a5768;letter-spacing:.5px}
+  .footer-line{font-size:11px;color:var(--dim);letter-spacing:.5px}
   .footer-links{display:flex;gap:18px;font-size:11px;color:var(--dim)}
   .footer-links span{cursor:pointer;transition:.2s}
   .footer-links span:hover{color:#fff}
@@ -268,7 +275,7 @@
   .blog-post{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:18px 20px;
     background:rgba(20,18,28,.4);transition:border-color .25s}
   .blog-post:hover{border-color:rgba(139,92,246,.4)}
-  .blog-date{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
+  .blog-date{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
   .blog-title{font-family:var(--display);font-size:15px;font-weight:500;color:#fff;margin-top:6px}
   .blog-teaser{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.6}
   .vault-filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0 4px;pointer-events:auto}
@@ -288,59 +295,60 @@
   .vault-discovery{width:100%;max-width:780px;margin:10px 0 0;padding:14px;border:1px solid rgba(255,255,255,.1);
     border-radius:14px;background:rgba(15,13,20,.48);display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:9px;pointer-events:auto}
   .vault-select{display:flex;flex-direction:column;gap:5px;text-align:left}
-  .vault-select label{font-size:8px;letter-spacing:1.4px;text-transform:uppercase;color:#5a5768}
+  .vault-select label{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}
   .vault-select select{width:100%;background:#15121d;border:1px solid rgba(255,255,255,.13);border-radius:9px;padding:8px 9px;
     color:#d9d3f0;font:11px var(--sans);outline:none}
   .vault-select select:focus{border-color:var(--violet)}
-  .vault-results{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#5a5768;text-align:left}
+  .vault-results{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--dim);text-align:left}
   .vault-reset{background:none;border:0;color:var(--cyan);font:10px var(--sans);cursor:pointer;padding:0}
   .pack-card{width:200px;background:rgba(20,18,28,.55);border:1px solid rgba(255,255,255,.12);border-radius:14px;
     padding:16px 18px;text-align:left;transition:border-color .25s,box-shadow .25s}
   .pack-card:hover{border-color:rgba(139,92,246,.5);box-shadow:0 0 24px rgba(139,92,246,.2)}
   .pack-stems-toggle{width:100%;margin-top:10px;background:none;border:none;border-top:1px solid rgba(255,255,255,.08);
-    padding-top:8px;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#5a5768;cursor:pointer;text-align:center}
+    padding-top:8px;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim);cursor:pointer;text-align:center}
   .pack-stems-toggle:hover{color:var(--cyan)}
   .pack-stems{max-height:0;overflow:hidden;transition:max-height .3s ease}
   .pack-card.stems-open .pack-stems{max-height:200px;margin-top:8px}
   .pack-stem{display:flex;align-items:center;gap:8px;padding:5px 0}
   .stem-play{width:20px;height:20px;border-radius:50%;border:1px solid rgba(139,92,246,.5);background:rgba(139,92,246,.1);
-    color:#fff;font-size:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+    color:#fff;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
   .stem-play:hover{background:rgba(139,92,246,.3)}
   .stem-label{font-size:10px;color:var(--dim);flex:none;width:52px}
   .stem-wave{flex:1;height:16px;display:block}
   .pack-card.hidden{display:none}
-  .pack-genre{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
+  .pack-genre{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan)}
   .pack-title{font-family:var(--display);font-size:15px;font-weight:500;color:#fff;margin-top:6px}
-  .pack-creator{background:none;border:0;padding:0;margin-top:5px;color:#777386;font:10px var(--sans);cursor:pointer;text-align:left}
+  .pack-creator{background:none;border:0;padding:0;margin-top:5px;color:var(--dim);font:10px var(--sans);cursor:pointer;text-align:left}
   .pack-creator:hover{color:var(--cyan)}
   .pack-meta{font-size:11px;color:var(--dim);margin-top:4px}
   .pack-rating{display:flex;align-items:center;gap:6px;margin-top:6px}
   .pack-stars{font-size:11px;color:#f5c518;letter-spacing:1px}
-  .pack-reviews{font-size:10px;color:#5a5768}
+  .pack-reviews{font-size:10px;color:var(--dim)}
   .pack-wave{width:100%;height:28px;display:block;margin-top:10px}
   .pack-controls{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
   .pack-play{width:26px;height:26px;border-radius:50%;border:1px solid rgba(139,92,246,.6);background:rgba(139,92,246,.15);
     color:#fff;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
   .pack-play:hover{background:rgba(139,92,246,.35)}
+  .pack-preview-soon{font-size:11px;color:var(--dim)}
   .pack-price-wrap{display:flex;align-items:baseline;gap:6px}
   .pack-price{font-family:var(--display);font-size:13px;color:#fff}
-  .pack-price-was{font-size:11px;color:#5a5768;text-decoration:line-through}
-  .pack-detail-toggle{width:100%;margin-top:8px;background:none;border:0;color:#777386;font:9px var(--sans);
+  .pack-price-was{font-size:11px;color:var(--dim);text-decoration:line-through}
+  .pack-detail-toggle{width:100%;margin-top:8px;background:none;border:0;color:var(--dim);font:10.5px var(--sans);
     letter-spacing:.8px;text-transform:uppercase;cursor:pointer;text-align:center}
   .pack-detail-toggle:hover{color:var(--cyan)}
   .pack-anatomy{max-height:0;overflow:hidden;transition:max-height .3s ease;border-top:1px solid transparent}
   .pack-card.detail-open .pack-anatomy{max-height:260px;margin-top:8px;padding-top:8px;border-color:rgba(255,255,255,.08)}
-  .anatomy-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:9.5px;color:#5a5768}
+  .anatomy-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:10.5px;color:var(--dim)}
   .anatomy-row strong{color:#b7b2c5;font-weight:500;text-align:right}
   .license-panel{width:100%;max-width:780px;margin:6px 0 12px;padding:15px 18px;border:1px solid rgba(34,229,234,.18);
     border-radius:14px;background:linear-gradient(90deg,rgba(34,229,234,.06),rgba(139,92,246,.06));display:flex;align-items:center;gap:14px;text-align:left}
   .license-mark{width:34px;height:34px;border-radius:50%;border:1px solid rgba(34,229,234,.45);display:flex;align-items:center;justify-content:center;color:var(--cyan);flex:none}
   .license-copy strong{display:block;font:500 12px var(--display);color:#fff;margin-bottom:3px}
   .license-copy span{display:block;font-size:10.5px;line-height:1.5;color:var(--dim)}
-  .license-copy small{display:block;margin-top:4px;color:#5a5768;font-size:9px}
+  .license-copy small{display:block;margin-top:4px;color:var(--dim);font-size:10.5px}
   .creator-modal{position:fixed;inset:0;z-index:40;background:rgba(5,5,7,.82);backdrop-filter:blur(12px);display:flex;align-items:center;
     justify-content:center;padding:20px;opacity:0;visibility:hidden;pointer-events:none;transition:.25s}
-  .creator-modal.open{opacity:1;visibility:visible;pointer-events:auto}
+  .creator-modal.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s,visibility 0s} /* visible at once so focus can land inside */
   .creator-card{width:min(430px,100%);background:#15121d;border:1px solid rgba(139,92,246,.4);border-radius:20px;padding:26px;text-align:left;position:relative}
   .creator-close{position:absolute;top:12px;right:14px;border:0;background:none;color:var(--dim);font-size:18px;cursor:pointer}
   .creator-avatar{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,var(--violet),var(--cyan));display:flex;align-items:center;
@@ -348,7 +356,7 @@
   .creator-name{font:600 21px var(--display);color:#fff}
   .creator-role{font-size:10px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;margin-top:4px}
   .creator-story{font-size:12px;color:var(--dim);line-height:1.7;margin:14px 0}
-  .creator-stats{display:flex;gap:20px;border-top:1px solid rgba(255,255,255,.09);padding-top:14px;font-size:10px;color:#5a5768}
+  .creator-stats{display:flex;gap:20px;border-top:1px solid rgba(255,255,255,.09);padding-top:14px;font-size:10px;color:var(--dim)}
   .creator-stats strong{display:block;color:#fff;font:600 15px var(--display)}
 
   .audition-queue{position:fixed;left:50%;bottom:18px;z-index:24;width:min(680px,calc(100% - 150px));transform:translate(-50%,130%);
@@ -359,20 +367,20 @@
   .queue-btn{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#fff;cursor:pointer}
   .queue-btn:hover{border-color:var(--violet)}
   .queue-now{min-width:0;flex:1;text-align:left}
-  .queue-label{font-size:8px;color:var(--cyan);letter-spacing:1.4px;text-transform:uppercase}
+  .queue-label{font-size:10px;color:var(--cyan);letter-spacing:1.4px;text-transform:uppercase}
   .queue-title{font:500 12px var(--display);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
   .queue-list{display:flex;gap:5px;overflow-x:auto;max-width:250px;scrollbar-width:none}
-  .queue-item{border:1px solid rgba(255,255,255,.1);border-radius:8px;background:none;color:var(--dim);font:9px var(--sans);padding:6px 8px;white-space:nowrap;cursor:pointer}
+  .queue-item{border:1px solid rgba(255,255,255,.1);border-radius:8px;background:none;color:var(--dim);font:10.5px var(--sans);padding:6px 8px;white-space:nowrap;cursor:pointer}
   .queue-item.active{color:#fff;border-color:var(--cyan);background:rgba(34,229,234,.08)}
-  .queue-clear{background:none;border:0;color:#5a5768;font-size:14px;cursor:pointer;flex:none}
-  .tp-queue{margin-left:auto;border:0;background:none;color:#777386;font:9px var(--sans);cursor:pointer;text-transform:uppercase;letter-spacing:.5px}
+  .queue-clear{background:none;border:0;color:var(--dim);font-size:14px;cursor:pointer;flex:none}
+  .tp-queue{margin-left:auto;border:0;background:none;color:var(--dim);font:10.5px var(--sans);cursor:pointer;text-transform:uppercase;letter-spacing:.5px}
   .tp-queue:hover,.tp-queue.queued{color:var(--cyan)}
   .vault-email{display:flex;gap:8px;margin:20px 0 6px;max-width:340px;width:100%;pointer-events:auto}
   .vault-email input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:24px;
     padding:9px 16px;color:#fff;font-size:12.5px;font-family:var(--sans);outline:none}
   .vault-email input:focus{border-color:var(--violet)}
   .vault-email button{white-space:nowrap}
-  .vault-email-note{font-size:10px;color:#5a5768;margin-bottom:4px}
+  .vault-email-note{font-size:10px;color:var(--dim);margin-bottom:4px}
   .vault-access{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
     margin:16px 0 4px;padding:8px 18px;border:1px solid rgba(139,92,246,.35);border-radius:24px;
     background:rgba(139,92,246,.08);font-size:11.5px;color:var(--dim);max-width:420px}
@@ -404,6 +412,7 @@
   .faq-q{width:100%;text-align:left}
   /* visible keyboard focus everywhere */
   :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+  h2[tabindex="-1"]:focus{outline:none}
   /* a closed audition queue is off-screen: keep its buttons out of the Tab order too */
   .audition-queue:not(.open){visibility:hidden}
 
@@ -457,6 +466,8 @@
     #beyond h2,.pg-h2{font-size:clamp(24px,7vw,34px)}
     .cta-h2{font-size:clamp(22px,7vw,32px)}
     .sc-note{font-size:11px;padding:0 4px}
+    .hint-pointer{display:none}
+    .hint-touch{display:inline}
 
     /* showcase: 3D orbit → plain vertical stack, no scroll/transform tricks
        (avoids iOS Safari's nested-scroll-inside-fixed-overflow-hidden glitch) */
@@ -485,27 +496,28 @@
 </style>
 </head>
 <body>
-<div id="topBanner"><strong>This week:</strong> free starter pack + <strong>$12/mo</strong> full Vault access — <a id="bannerLink" href="#vault">tune in</a><button type="button" class="banner-close" id="bannerClose" aria-label="Close banner">✕</button></div>
-<canvas id="c"></canvas>
+<aside id="topBanner" aria-label="Announcement"><strong>This week:</strong> free starter pack + <strong>$12/mo</strong> full Vault access — <a id="bannerLink" href="/vault">tune in</a><button type="button" class="banner-close" id="bannerClose" aria-label="Close banner">✕</button></aside>
+<canvas id="c" aria-hidden="true"></canvas>
 <div id="flash"></div>
 
 <nav id="nav">
   <div class="navwrap">
-    <button type="button" class="glyph" aria-label="Back to the start">
+    <button type="button" class="glyph" aria-label="Home">
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <polygon points="20,3 34,20 20,37 6,20" stroke="#8b5cf6" stroke-width="1.4"/>
         <polygon points="20,11 28,20 20,29 12,20" stroke="#22e5ea" stroke-width="1.4"/>
       </svg>
     </button>
     <div class="navlinks" aria-label="Page navigation">
-      <button type="button" class="active" data-nav="hero" aria-current="page">Rift</button><button type="button" data-nav="showcase">Sound</button><button type="button" data-nav="vault">Vault</button>
-      <button type="button" data-nav="passages">Process</button><button type="button" data-nav="echoes">Echoes</button><button type="button" data-nav="contact">Contact</button>
-      <button type="button" data-nav="faq">FAQ</button><button type="button" data-nav="blog">Log</button>
+      <button type="button" class="active" data-nav="hero" aria-current="page">Home</button><button type="button" data-nav="showcase">Music</button><button type="button" data-nav="vault">Vault</button>
+      <button type="button" data-nav="passages">Services</button><button type="button" data-nav="echoes">Reviews</button><button type="button" data-nav="contact">Contact</button>
+      <button type="button" data-nav="faq">FAQ</button><button type="button" data-nav="blog">Notes</button>
     </div>
   </div>
   <button type="button" class="pill" id="enterBtn">Enter</button>
 </nav>
 
+<main id="main">
 <div id="hero">
   <div class="kicker">A sound from the other side</div>
   <h1 class="word">ALTERNAL</h1>
@@ -514,17 +526,17 @@
 </div>
 
 <div id="beyond">
-  <div class="tag">You crossed over</div>
+  <div class="tag">Music</div>
   <h2>Transmissions</h2>
-  <div class="sc-note">Twelve tracks, arranged like signals in orbit. Drag to rotate the cluster, click one to pull it forward and press play.</div>
+  <div class="sc-note">Twelve tracks, arranged like signals in orbit. <span class="hint-pointer">Drag to rotate the cluster, click one to pull it forward and press play.</span><span class="hint-touch">Tap ▶ on any track to listen.</span></div>
   <div class="vault-filters" id="scFilters"></div>
   <div class="showcase-wrap" id="scWrap">
     <div class="showcase-stage" id="scStage"></div>
   </div>
   <div class="sc-hint" id="scHint">drag to orbit · click to open</div>
   <div class="sc-actions">
-    <button id="scBack">◀ Rewind to the rift</button>
-    <button id="scNext">The Vault ▸</button>
+    <button id="scBack">◀ Home</button>
+    <button id="scNext">Vault ▸</button>
   </div>
 </div>
 
@@ -554,13 +566,13 @@
     <button type="submit" class="magbtn">Tune In</button>
   </form>
   <div class="sc-actions">
-    <button id="vaultBack">◀ Back to transmissions</button>
-    <button id="vaultNext">Passages ▸</button>
+    <button id="vaultBack">◀ Music</button>
+    <button id="vaultNext">Services ▸</button>
   </div>
 </div>
 
 <div id="passages">
-  <div class="tag">Three ways in</div>
+  <div class="tag">Services</div>
   <h2 class="pg-h2">Passages</h2>
   <div class="sc-note">Pick a doorway. Tap to see what's inside.</div>
   <div class="how-it-works">
@@ -572,26 +584,26 @@
   </div>
   <div class="passages-wrap" id="pgWrap"></div>
   <div class="sc-actions">
-    <button id="pgBack">◀ Back to the Vault</button>
-    <button id="pgNext">Echoes ▸</button>
+    <button id="pgBack">◀ Vault</button>
+    <button id="pgNext">Reviews ▸</button>
   </div>
 </div>
 
 <div id="proof">
-  <div class="tag">Echoes</div>
+  <div class="tag">Reviews</div>
   <h2 class="pg-h2">Others crossed over first</h2>
   <div class="sc-note">Sample quotes — real reviews coming soon.</div>
   <div class="quote-wrap" id="quoteWrap"></div>
   <div class="quote-nav" id="quoteNav"></div>
   <div class="sc-actions">
-    <button id="proofBack">◀ Back to passages</button>
-    <button id="proofNext">Open a Channel ▸</button>
+    <button id="proofBack">◀ Services</button>
+    <button id="proofNext">Contact ▸</button>
   </div>
 </div>
 
 <div id="cta">
   <div class="cta-ask">
-    <div class="tag">The last threshold</div>
+    <div class="tag">Contact</div>
     <h2 class="cta-h2">Ready to send your sound somewhere else?</h2>
     <div class="cta-sub">One form, one channel. Tell me what you're building and I'll get back to you.</div>
     <button class="magbtn" id="openForm">Open a Channel</button>
@@ -618,21 +630,21 @@
     <div class="confirm">
       <div class="tag">Not sent yet</div>
       <p>This form isn't connected yet, so your message wasn't delivered.</p>
-      <div class="sc-actions" style="margin-top:20px"><button id="toFaq">Questions? ▸</button></div>
+      <div class="sc-actions" style="margin-top:20px"><button id="toFaq">FAQ ▸</button></div>
     </div>
   </div>
   <div class="cta-actions">
-    <button id="ctaBack">◀ Back to Echoes</button>
-    <button id="toFaqDirect">Questions ▸</button>
+    <button id="ctaBack">◀ Reviews</button>
+    <button id="toFaqDirect">FAQ ▸</button>
   </div>
 </div>
 
 <div id="faq">
-  <div class="tag">Static</div>
+  <div class="tag">FAQ</div>
   <h2 class="pg-h2">Before you cross for good</h2>
   <div class="sc-note">Sample answers — real policies coming soon.</div>
   <div class="faq-list" id="faqList"></div>
-  <div class="sc-actions" style="margin-top:20px"><button id="faqBack">◀ Back to the threshold</button></div>
+  <div class="sc-actions" style="margin-top:20px"><button id="faqBack">◀ Contact</button></div>
   <footer class="site-footer">
     <svg class="footer-glyph" viewBox="0 0 40 40" fill="none">
       <polygon points="20,3 34,20 20,37 6,20" stroke="#8b5cf6" stroke-width="1.4"/>
@@ -644,28 +656,29 @@
 </div>
 
 <div id="blog">
-  <div class="tag">Field notes</div>
-  <h2 class="pg-h2">Transmissions Log</h2>
+  <div class="tag">Notes</div>
+  <h2 class="pg-h2">Field notes</h2>
   <div class="sc-note">Notes from the other side. Sample posts — real ones coming soon.</div>
   <div class="blog-list" id="blogList"></div>
-  <div class="sc-actions"><button id="blogBack">◀ Back to transmissions</button></div>
+  <div class="sc-actions"><button id="blogBack">◀ Music</button></div>
 </div>
+</main>
 
 
 <button type="button" class="site-menu-btn" id="siteMenuBtn" aria-label="Open site menu" aria-expanded="false" aria-controls="siteMenu">☰</button>
 <div class="site-menu" id="siteMenu">
-  <button type="button" class="site-menu-item" data-jump="hero">The Rift</button>
-  <button type="button" class="site-menu-item" data-jump="showcase">Transmissions</button>
-  <button type="button" class="site-menu-item" data-jump="vault">The Vault</button>
-  <button type="button" class="site-menu-item" data-jump="passages">Passages</button>
-  <button type="button" class="site-menu-item" data-jump="echoes">Echoes</button>
+  <button type="button" class="site-menu-item" data-jump="hero">Home</button>
+  <button type="button" class="site-menu-item" data-jump="showcase">Music</button>
+  <button type="button" class="site-menu-item" data-jump="vault">Vault</button>
+  <button type="button" class="site-menu-item" data-jump="passages">Services</button>
+  <button type="button" class="site-menu-item" data-jump="echoes">Reviews</button>
   <button type="button" class="site-menu-item" data-jump="contact">Contact</button>
   <button type="button" class="site-menu-item" data-jump="faq">FAQ</button>
-  <button type="button" class="site-menu-item" data-jump="blog">Transmissions Log</button>
+  <button type="button" class="site-menu-item" data-jump="blog">Notes</button>
 </div>
 
 <div class="creator-modal" id="creatorModal" role="dialog" aria-modal="true" aria-labelledby="creatorName">
-  <div class="creator-card"><button class="creator-close" id="creatorClose" aria-label="Close creator profile">×</button><div id="creatorContent"></div></div>
+  <div class="creator-card"><button type="button" class="creator-close" id="creatorClose" aria-label="Close creator profile">×</button><div id="creatorContent"></div></div>
 </div>
 
 <div class="audition-queue" id="auditionQueue" aria-live="polite">
@@ -674,10 +687,25 @@
   <div class="queue-list" id="queueList"></div><button class="queue-clear" id="queueClear" aria-label="Clear audition queue">×</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<!-- three.js r128, served from this site (vendor/) so a blocked or slow CDN can't take the whole page down -->
+<script src="/vendor/three.min.js"></script>
 <script>
+/* The rift background is decoration. If three.js failed to load, or the device has no WebGL
+   (older phones, some privacy setups), swap in inert stand-ins so the nav, music and Vault
+   below still work; the background just becomes a flat gradient. */
+const INERT = { setPixelRatio(){}, setSize(){}, setClearColor(){}, render(){} };
+if(typeof THREE==='undefined'){
+  const Obj=function(){ return { add(){}, setAttribute(){}, position:{set(){}, z:14}, rotation:{x:0,y:0}, scale:{set(){}},
+    aspect:1, updateProjectionMatrix(){}, size:0.16, r:1, g:1, b:1, clone(){ return this; }, lerp(){ return this; } }; };
+  window.THREE={ WebGLRenderer:function(){ throw new Error('three.js not loaded'); }, Scene:Obj, PerspectiveCamera:Obj, Group:Obj,
+    Color:Obj, BufferGeometry:Obj, BufferAttribute:Obj, CanvasTexture:Obj, PointsMaterial:Obj, Points:Obj, AdditiveBlending:1 };
+}
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+let renderer = INERT;
+try{ renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false}); }
+catch(err){ console.warn('3D background unavailable; continuing without it.', err.message); }
+const riftLive = renderer!==INERT;
+if(!riftLive) document.body.classList.add('no-webgl');
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setClearColor(0x050507, 1);
@@ -784,6 +812,7 @@ let audioLevel = 0;
 let analyser=null, analyserData=null;
 
 function animate(){
+  if(!riftLive) return;   // nothing to draw without WebGL
   requestAnimationFrame(animate);
   const t = (performance.now()-t0)/1000 * (reducedMotion ? 0.25 : 1);
 
@@ -869,12 +898,40 @@ function setInSection(on){
   renderer.setPixelRatio(on ? 1 : Math.min(window.devicePixelRatio,2));
   resizeRenderer();
 }
+/* each section has its own address, tab title and description (old #hash links still work) */
+const SECTION_META={
+  hero:{path:'/', title:'ALTERNAL — The Rift', desc:'Alternal — music production, mixing, and mastering that relocates the listener, not just plays in the background.'},
+  showcase:{path:'/music', title:'Music — ALTERNAL', desc:'Listen to twelve Alternal tracks, from uptempo and bass to ambient and cinematic.'},
+  vault:{path:'/vault', title:'Vault sample packs — ALTERNAL', desc:'Loops and one-shots from Alternal sessions. Sample catalogue, real packs coming soon.'},
+  passages:{path:'/services', title:'Services — ALTERNAL', desc:'Production, mixing and mastering by Alternal: how it works and what each service includes.'},
+  echoes:{path:'/reviews', title:'Reviews — ALTERNAL', desc:'What artists say about working with Alternal.'},
+  contact:{path:'/contact', title:'Contact — ALTERNAL', desc:'Tell Alternal about your project.'},
+  faq:{path:'/faq', title:'FAQ — ALTERNAL', desc:'Turnaround, revisions, file formats and pricing for Alternal production, mixing and mastering.'},
+  blog:{path:'/notes', title:'Field notes — ALTERNAL', desc:'Notes on mixing, mastering and production from Alternal.'},
+};
+const PATH_TO_KEY=Object.fromEntries(Object.entries(SECTION_META).map(([k,m])=>[m.path,k]));
+function keyFromLocation(){
+  const legacy=location.hash.slice(1);
+  if(legacy && SECTION_META[legacy]) return legacy;            // old #vault style links
+  return PATH_TO_KEY[location.pathname.replace(/\/+$/,'')||'/'] || 'hero';
+}
+function applySectionMeta(key){
+  const m=SECTION_META[key]||SECTION_META.hero;
+  document.title=m.title;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', m.desc);
+  document.getElementById('canonical')?.setAttribute('href','https://alternal.vercel.app'+m.path);
+}
+function focusSection(el){
+  const h=el && el.querySelector('h2'); if(!h) return;
+  h.setAttribute('tabindex','-1'); h.focus({preventScroll:true});
+}
 function goTo(key, pushHash){
   // cancel any in-flight fly-through so it can't override the destination we're setting
   flyToken++; flying=false; flash.style.opacity=0;
   if(key==='hero'){
     Object.values(sectionMap).forEach(hideSectionEl);
     crossed=false; camera.position.z=14; hero.style.opacity=1; setInSection(false);
+    hero.removeAttribute('aria-hidden'); if(pushHash!==false) enterBtn.focus({preventScroll:true});
     enterBtn.style.display='';   // Enter pill is a hero-only CTA
     deselectPanel();
   } else {
@@ -882,17 +939,19 @@ function goTo(key, pushHash){
     if(!target) return;
     Object.entries(sectionMap).forEach(([k,el])=>{ if(k!==key) hideSectionEl(el); });
     if(!crossed){
-      crossed=true; hero.style.opacity=0;
+      crossed=true; hero.style.opacity=0; hero.setAttribute('aria-hidden','true');
       camera.position.z = 14-20;
     }
     enterBtn.style.display='none';   // hide hero CTA; the nav itself stays visible on every section
     showSectionEl(target); setInSection(true);
+    if(pushHash!==false) focusSection(target);   // user navigation: move focus so screen readers announce it
   }
   setActiveNav(key);
   closeSiteMenu();
+  applySectionMeta(key);
   if(pushHash!==false){
-    if(key==='hero') history.pushState(null,'', location.pathname+location.search);
-    else history.pushState(null,'', '#'+key);
+    const path=(SECTION_META[key]||SECTION_META.hero).path;
+    if(location.pathname!==path || location.hash) history.pushState(null,'', path+location.search);
   }
 }
 const siteMenuBtn=document.getElementById('siteMenuBtn'), siteMenu=document.getElementById('siteMenu');
@@ -904,8 +963,7 @@ siteMenu.querySelectorAll('.site-menu-item').forEach(item=>{
   item.addEventListener('click', ()=>{ goTo(item.dataset.jump); });
 });
 window.addEventListener('popstate', ()=>{
-  const key = location.hash.slice(1);
-  goTo(key || 'hero', false);
+  goTo(keyFromLocation(), false);
 });
 
 /* top banner: urgency + subscription hook, dismissible and remembered */
@@ -923,7 +981,7 @@ function flyThrough(){
   if(reducedMotion){ goTo('showcase'); return; }   // no warp animation for reduced-motion users
   flying=true; crossed=true;
   const myToken=++flyToken;
-  hero.style.opacity=0;
+  hero.style.opacity=0; hero.setAttribute('aria-hidden','true');
   enterBtn.style.display='none';   // Enter pill is hero-only; nav stays visible through the fly-through
   const start=performance.now(), dur=1100;
   const startZ=camera.position.z;
@@ -936,9 +994,11 @@ function flyThrough(){
     if(p<1){ requestAnimationFrame(step); }
     else{
       beyond.style.visibility='visible'; beyond.style.opacity=1; beyond.style.pointerEvents='auto'; setInSection(true);
-      if(location.hash!=='#showcase') history.pushState(null,'','#showcase');
+      if(location.pathname!=='/music') history.pushState(null,'','/music'+location.search);
+      applySectionMeta('showcase');
       setActiveNav('showcase');
       flying=false;
+      focusSection(beyond);
     }
   }
   requestAnimationFrame(step);
@@ -1089,7 +1149,7 @@ const vaultGrid=document.getElementById('vaultGrid'), vaultFilters=document.getE
 const vaultCollections=document.getElementById('vaultCollections'), vaultResultCount=document.getElementById('vaultResultCount');
 const typeFilter=document.getElementById('typeFilter'), bpmFilter=document.getElementById('bpmFilter'), keyFilter=document.getElementById('keyFilter');
 const formatFilter=document.getElementById('formatFilter'), dawFilter=document.getElementById('dawFilter');
-let vaultFilter='All', collectionFilter='All', packPlaying=null;
+let vaultFilter='All', collectionFilter='All';
 function fillSelect(el,label,values){
   el.innerHTML=`<option value="All">${label}</option>`+values.map(v=>`<option value="${v}">${v}</option>`).join('');
 }
@@ -1140,14 +1200,13 @@ function syncCanvasSize(canvas){
 }
 const STEM_LABELS=['Drums','Melody','Texture'];
 const packWaveCtxs=[], packWaveEls=[];
-const stemCtxs=[], stemEls=[], stemPlaying=new Set();
+const stemCtxs=[], stemEls=[];
 PACKS.forEach((p,i)=>{
   const el=document.createElement('div'); el.className='pack-card';
   // sample catalogue: show the price only (no invented "was" discounts)
   const priceHtml = `<span class="pack-price">${p.price}</span>`;
   const stemsHtml = STEM_LABELS.map((label,si)=>`
     <div class="pack-stem">
-      <button class="stem-play" data-pack="${i}" data-stem="${si}">▶</button>
       <span class="stem-label">${label}</span>
       <canvas class="stem-wave" width="80" height="16"></canvas>
     </div>`).join('');
@@ -1155,7 +1214,7 @@ PACKS.forEach((p,i)=>{
     <button class="pack-creator" data-creator="${p.creator}">by ${p.creator} ↗</button>
     <div class="pack-meta">${p.bpm} BPM · ${p.key} · ${p.count}</div>
     <canvas class="pack-wave" width="170" height="28"></canvas>
-    <div class="pack-controls"><button class="pack-play" data-idx="${i}">▶</button><div class="pack-price-wrap">${priceHtml}</div></div>
+    <div class="pack-controls"><span class="pack-preview-soon">Audio preview coming soon</span><div class="pack-price-wrap">${priceHtml}</div></div>
     <button class="pack-detail-toggle" data-idx="${i}">Pack details ▾</button>
     <div class="pack-anatomy"><div class="anatomy-row"><span>Inside</span><strong>${p.contents}</strong></div><div class="anatomy-row"><span>Download</span><strong>${p.size}</strong></div><div class="anatomy-row"><span>Format</span><strong>${p.format}</strong></div><div class="anatomy-row"><span>Compatibility</span><strong>${p.daw}</strong></div><div class="anatomy-row"><span>Licence</span><strong>Royalty-free</strong></div></div>
     <button class="pack-stems-toggle" data-idx="${i}">See stems ▾</button>
@@ -1177,16 +1236,6 @@ window.addEventListener('resize', ()=>{
 vaultGrid.addEventListener('click', e=>{
   const creatorBtn=e.target.closest('.pack-creator');
   if(creatorBtn){ openCreator(creatorBtn.dataset.creator); return; }
-  const playBtn=e.target.closest('.pack-play');
-  if(playBtn){
-    const idx=parseInt(playBtn.dataset.idx,10);
-    if(packPlaying===idx){ packPlaying=null; playBtn.textContent='▶'; }
-    else{
-      vaultGrid.querySelectorAll('.pack-play').forEach(b=>b.textContent='▶');
-      packPlaying=idx; playBtn.textContent='❚❚';
-    }
-    return;
-  }
   const toggleBtn=e.target.closest('.pack-stems-toggle');
   if(toggleBtn){
     const idx=parseInt(toggleBtn.dataset.idx,10);
@@ -1202,21 +1251,24 @@ vaultGrid.addEventListener('click', e=>{
     const card=detailBtn.closest('.pack-card'), opening=!card.classList.contains('detail-open');
     card.classList.toggle('detail-open',opening); detailBtn.textContent=opening?'Hide details ▴':'Pack details ▾'; return;
   }
-  const stemBtn=e.target.closest('.stem-play');
-  if(stemBtn){
-    const pIdx=parseInt(stemBtn.dataset.pack,10), sIdx=parseInt(stemBtn.dataset.stem,10);
-    const key=pIdx+'_'+sIdx;
-    if(stemPlaying.has(key)){ stemPlaying.delete(key); stemBtn.textContent='▶'; }
-    else{ stemPlaying.add(key); stemBtn.textContent='❚❚'; }
-  }
 });
 const creatorModal=document.getElementById('creatorModal'), creatorContent=document.getElementById('creatorContent');
 function openCreator(name){
   const c=CREATORS[name]; if(!c) return;
   creatorContent.innerHTML=`<div class="creator-avatar">${c.initials}</div><div class="creator-name" id="creatorName">${name}</div><div class="creator-role">${c.role}</div><div class="creator-story">${c.story}</div><div class="creator-stats"><span><strong>${c.credits.split(' ')[0]}</strong>Vault packs</span><span><strong>${c.sounds.split(' ')[0]}</strong>sounds</span></div>`;
+  creatorReturnFocus=document.activeElement;
   creatorModal.classList.add('open');
+  requestAnimationFrame(()=>document.getElementById('creatorClose').focus());
 }
-function closeCreator(){ creatorModal.classList.remove('open'); }
+let creatorReturnFocus=null;
+function closeCreator(){
+  if(!creatorModal.classList.contains('open')) return;
+  creatorModal.classList.remove('open');
+  if(creatorReturnFocus && creatorReturnFocus.focus) creatorReturnFocus.focus();
+  creatorReturnFocus=null;
+}
+// the dialog's only control is its close button, so Tab stays on it while open
+creatorModal.addEventListener('keydown',e=>{ if(e.key==='Tab'){ e.preventDefault(); document.getElementById('creatorClose').focus(); } });
 document.getElementById('creatorClose').addEventListener('click',closeCreator);
 creatorModal.addEventListener('click',e=>{ if(e.target===creatorModal) closeCreator(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeCreator(); });
@@ -1225,9 +1277,9 @@ function vaultTick(t){
   if(vaultLastT===null) vaultLastT=t;
   vaultLastT=t;
   if(vault.style.visibility!=='visible'){ requestAnimationFrame(vaultTick); return; } // off-screen: skip ~37 canvas redraws
-  packWaveCtxs.forEach((ctx,i)=>{ drawWave(ctx, PACKS[i].seed, t*0.001, packPlaying===i); });
+  packWaveCtxs.forEach((ctx,i)=>{ drawWave(ctx, PACKS[i].seed, t*0.001, false); });
   stemCtxs.forEach((packCtxs,pi)=>{
-    packCtxs.forEach((ctx,si)=>{ drawWave(ctx, PACKS[pi].seed*10+si, t*0.001, stemPlaying.has(pi+'_'+si)); });
+    packCtxs.forEach((ctx,si)=>{ drawWave(ctx, PACKS[pi].seed*10+si, t*0.001, false); });
   });
   requestAnimationFrame(vaultTick);
 }
@@ -1261,7 +1313,7 @@ function addMagnetic(el, strength){
 if(hoverCapable){
   document.querySelectorAll('.magbtn').forEach(el=>addMagnetic(el, 0.25));
   document.querySelectorAll(
-    '.pill,#enterBtn,#scBack,#scNext,#pgBack,#pgNext,#ctaBack,#proofBack,#proofNext,#faqBack,#toFaqDirect,#toFaq,#vaultBack,#vaultNext,.filter-chip,.quote-dot,.pack-play'
+    '.pill,#enterBtn,#scBack,#scNext,#pgBack,#pgNext,#ctaBack,#proofBack,#proofNext,#faqBack,#toFaqDirect,#toFaq,#vaultBack,#vaultNext,.filter-chip,.quote-dot'
   ).forEach(el=>addMagnetic(el, 0.15));
   document.querySelectorAll('.pack-card').forEach(el=>addTilt(el, 7));
 }
@@ -1341,18 +1393,18 @@ SERVICES.forEach(s=>{
    max |sample| per bar, normalised) so the cards can show length and waveform without
    downloading every track, and pressing play never waits on a full download. */
 const TRACKS=[
-  {title:"NONSTOP", file:"audio/nonstop.mp3", genre:"Uptempo", duration:58.5, peaks:[0.84,0.99,0.76,0.79,0.82,0.82,0.84,0.93,0.86,0.84,0.87,1.0,0.81,0.77,0.83,0.78,0.77,0.73,0.69,0.69,0.67,0.66,0.66,0.64,0.63,0.61,0.69,0.7,0.63,0.82,0.82,0.83,0.78,0.71,0.76,0.73,0.72,0.78,0.74,0.74]},
-  {title:"DEVISTATION", file:"audio/devistation.mp3", genre:"Bass", duration:60.0, peaks:[0.99,0.82,0.94,0.93,0.84,0.91,0.94,0.97,0.92,0.94,0.9,0.93,0.89,0.82,0.79,0.7,0.67,0.57,0.7,0.72,0.95,0.9,0.89,0.86,0.85,0.82,1.0,0.73,0.71,0.63,0.83,0.75,0.79,0.79,0.75,0.75,0.77,0.67,0.61,0.48]},
-  {title:"FALLING", file:"audio/falling.mp3", genre:"Melodic", duration:78.0, peaks:[0.89,0.84,0.91,0.86,0.85,0.84,0.91,0.86,0.86,0.89,0.92,0.82,1.0,0.98,0.96,0.94,0.93,0.97,0.8,0.75,0.75,0.68,0.61,0.62,0.83,0.91,0.86,0.92,0.83,0.87,0.8,0.87,0.82,0.84,0.86,0.82,0.82,0.83,0.41,0.06]},
-  {title:"ADHD", file:"audio/adhd.mp3", genre:"Experimental", duration:108.0, peaks:[0.99,0.86,1.0,0.85,0.84,0.81,0.85,0.82,0.76,0.76,0.75,0.72,0.72,0.74,0.75,0.73,0.68,0.64,0.61,0.57,0.61,0.54,0.69,0.72,0.72,0.71,0.66,0.59,0.67,0.73,0.74,0.72,0.69,0.69,0.71,0.69,0.7,0.67,0.6,0.27]},
-  {title:"STAY WITH ME", file:"audio/stay-with-me.mp3", genre:"R&B", duration:131.3, peaks:[0.86,0.99,1.0,0.93,0.88,0.81,0.74,0.79,0.77,0.75,0.72,0.7,0.7,0.73,0.72,0.73,0.67,0.73,0.68,0.7,0.64,0.61,0.66,0.69,0.64,0.68,0.68,0.68,0.65,0.69,0.7,0.73,0.69,0.71,0.72,0.71,0.69,0.7,0.62,0.14]},
-  {title:"HIT YA WIT DA", file:"audio/hit-ya-wit-da.mp3", genre:"Trap", duration:82.3, peaks:[0.69,0.65,0.56,0.74,0.56,0.62,1.0,0.96,0.98,0.9,0.88,0.84,0.87,0.93,0.9,0.89,0.92,0.88,0.83,0.82,0.85,0.86,0.95,0.94,0.79,0.79,0.72,0.76,0.85,0.83,0.79,0.77,0.74,0.72,0.77,0.73,0.85,0.83,0.71,0.59]},
-  {title:"NO ONE", file:"audio/no-one.mp3", genre:"Melodic", duration:66.0, peaks:[0.88,0.6,0.82,1.0,0.85,0.68,0.59,0.59,0.56,0.59,0.56,0.59,0.58,0.57,0.57,0.53,0.47,0.48,0.47,0.48,0.45,0.57,0.61,0.6,0.61,0.6,0.58,0.55,0.58,0.59,0.62,0.65,0.53,0.57,0.54,0.54,0.53,0.13,0.04,0.02]},
-  {title:"FEEL IT", file:"audio/feel-it.mp3", genre:"R&B", duration:117.0, peaks:[0.97,0.95,0.99,0.91,1.0,0.85,0.88,0.86,0.83,0.66,0.68,0.65,0.81,0.83,0.82,0.8,0.85,0.86,0.8,0.81,0.74,0.77,0.74,0.84,0.8,0.8,0.8,0.77,0.61,0.63,0.79,0.84,0.79,0.83,0.77,0.77,0.83,0.82,0.81,0.51]},
-  {title:"NOTHING IS REAL", file:"audio/nothing-is-real.mp3", genre:"Ambient", duration:96.0, peaks:[0.95,0.68,0.98,0.91,0.73,1.0,0.99,1.0,0.94,0.95,0.94,0.89,0.9,0.87,0.84,0.89,0.85,0.84,0.82,0.88,0.82,0.73,0.77,0.7,0.56,0.95,0.84,0.81,0.83,0.82,0.79,0.81,0.76,0.75,0.73,0.76,0.63,0.64,0.66,0.69]},
-  {title:"OH LA LA", file:"audio/oh-la-la.mp3", genre:"Pop", duration:69.0, peaks:[0.97,0.8,0.74,0.93,0.87,0.84,0.8,0.78,0.8,0.75,0.76,0.73,0.73,0.72,0.66,0.69,0.58,0.63,0.61,0.62,1.0,0.87,0.9,0.85,0.83,0.83,0.82,0.63,0.55,0.68,0.73,0.72,0.71,0.7,0.68,0.68,0.66,0.58,0.48,0.36]},
-  {title:"PULL THE WEAPON", file:"audio/pull-the-weapon.mp3", genre:"Bass", duration:131.2, peaks:[1.0,0.96,0.94,0.95,1.0,0.93,0.84,0.78,0.71,0.66,0.58,0.71,0.82,0.73,0.72,0.69,0.69,0.68,0.77,0.72,0.73,0.69,0.69,0.67,0.61,0.53,0.52,0.62,0.77,0.8,0.7,0.65,0.69,0.71,0.68,0.7,0.65,0.68,0.67,0.6]},
-  {title:"THE CHOSEN", file:"audio/the-chosen.mp3", genre:"Cinematic", duration:161.1, peaks:[0.97,1.0,0.85,0.77,0.91,0.94,0.89,0.8,0.82,0.76,0.73,0.77,0.7,0.76,0.4,0.39,0.66,0.65,0.68,0.64,0.67,0.77,0.72,0.8,0.69,0.72,0.76,0.7,0.72,0.7,0.66,0.64,0.77,0.75,0.74,0.73,0.71,0.72,0.74,0.18]},
+  {title:"NONSTOP", file:"/audio/nonstop.mp3", genre:"Uptempo", duration:58.5, peaks:[0.84,0.99,0.76,0.79,0.82,0.82,0.84,0.93,0.86,0.84,0.87,1.0,0.81,0.77,0.83,0.78,0.77,0.73,0.69,0.69,0.67,0.66,0.66,0.64,0.63,0.61,0.69,0.7,0.63,0.82,0.82,0.83,0.78,0.71,0.76,0.73,0.72,0.78,0.74,0.74]},
+  {title:"DEVISTATION", file:"/audio/devistation.mp3", genre:"Bass", duration:60.0, peaks:[0.99,0.82,0.94,0.93,0.84,0.91,0.94,0.97,0.92,0.94,0.9,0.93,0.89,0.82,0.79,0.7,0.67,0.57,0.7,0.72,0.95,0.9,0.89,0.86,0.85,0.82,1.0,0.73,0.71,0.63,0.83,0.75,0.79,0.79,0.75,0.75,0.77,0.67,0.61,0.48]},
+  {title:"FALLING", file:"/audio/falling.mp3", genre:"Melodic", duration:78.0, peaks:[0.89,0.84,0.91,0.86,0.85,0.84,0.91,0.86,0.86,0.89,0.92,0.82,1.0,0.98,0.96,0.94,0.93,0.97,0.8,0.75,0.75,0.68,0.61,0.62,0.83,0.91,0.86,0.92,0.83,0.87,0.8,0.87,0.82,0.84,0.86,0.82,0.82,0.83,0.41,0.06]},
+  {title:"ADHD", file:"/audio/adhd.mp3", genre:"Experimental", duration:108.0, peaks:[0.99,0.86,1.0,0.85,0.84,0.81,0.85,0.82,0.76,0.76,0.75,0.72,0.72,0.74,0.75,0.73,0.68,0.64,0.61,0.57,0.61,0.54,0.69,0.72,0.72,0.71,0.66,0.59,0.67,0.73,0.74,0.72,0.69,0.69,0.71,0.69,0.7,0.67,0.6,0.27]},
+  {title:"STAY WITH ME", file:"/audio/stay-with-me.mp3", genre:"R&B", duration:131.3, peaks:[0.86,0.99,1.0,0.93,0.88,0.81,0.74,0.79,0.77,0.75,0.72,0.7,0.7,0.73,0.72,0.73,0.67,0.73,0.68,0.7,0.64,0.61,0.66,0.69,0.64,0.68,0.68,0.68,0.65,0.69,0.7,0.73,0.69,0.71,0.72,0.71,0.69,0.7,0.62,0.14]},
+  {title:"HIT YA WIT DA", file:"/audio/hit-ya-wit-da.mp3", genre:"Trap", duration:82.3, peaks:[0.69,0.65,0.56,0.74,0.56,0.62,1.0,0.96,0.98,0.9,0.88,0.84,0.87,0.93,0.9,0.89,0.92,0.88,0.83,0.82,0.85,0.86,0.95,0.94,0.79,0.79,0.72,0.76,0.85,0.83,0.79,0.77,0.74,0.72,0.77,0.73,0.85,0.83,0.71,0.59]},
+  {title:"NO ONE", file:"/audio/no-one.mp3", genre:"Melodic", duration:66.0, peaks:[0.88,0.6,0.82,1.0,0.85,0.68,0.59,0.59,0.56,0.59,0.56,0.59,0.58,0.57,0.57,0.53,0.47,0.48,0.47,0.48,0.45,0.57,0.61,0.6,0.61,0.6,0.58,0.55,0.58,0.59,0.62,0.65,0.53,0.57,0.54,0.54,0.53,0.13,0.04,0.02]},
+  {title:"FEEL IT", file:"/audio/feel-it.mp3", genre:"R&B", duration:117.0, peaks:[0.97,0.95,0.99,0.91,1.0,0.85,0.88,0.86,0.83,0.66,0.68,0.65,0.81,0.83,0.82,0.8,0.85,0.86,0.8,0.81,0.74,0.77,0.74,0.84,0.8,0.8,0.8,0.77,0.61,0.63,0.79,0.84,0.79,0.83,0.77,0.77,0.83,0.82,0.81,0.51]},
+  {title:"NOTHING IS REAL", file:"/audio/nothing-is-real.mp3", genre:"Ambient", duration:96.0, peaks:[0.95,0.68,0.98,0.91,0.73,1.0,0.99,1.0,0.94,0.95,0.94,0.89,0.9,0.87,0.84,0.89,0.85,0.84,0.82,0.88,0.82,0.73,0.77,0.7,0.56,0.95,0.84,0.81,0.83,0.82,0.79,0.81,0.76,0.75,0.73,0.76,0.63,0.64,0.66,0.69]},
+  {title:"OH LA LA", file:"/audio/oh-la-la.mp3", genre:"Pop", duration:69.0, peaks:[0.97,0.8,0.74,0.93,0.87,0.84,0.8,0.78,0.8,0.75,0.76,0.73,0.73,0.72,0.66,0.69,0.58,0.63,0.61,0.62,1.0,0.87,0.9,0.85,0.83,0.83,0.82,0.63,0.55,0.68,0.73,0.72,0.71,0.7,0.68,0.68,0.66,0.58,0.48,0.36]},
+  {title:"PULL THE WEAPON", file:"/audio/pull-the-weapon.mp3", genre:"Bass", duration:131.2, peaks:[1.0,0.96,0.94,0.95,1.0,0.93,0.84,0.78,0.71,0.66,0.58,0.71,0.82,0.73,0.72,0.69,0.69,0.68,0.77,0.72,0.73,0.69,0.69,0.67,0.61,0.53,0.52,0.62,0.77,0.8,0.7,0.65,0.69,0.71,0.68,0.7,0.65,0.68,0.67,0.6]},
+  {title:"THE CHOSEN", file:"/audio/the-chosen.mp3", genre:"Cinematic", duration:161.1, peaks:[0.97,1.0,0.85,0.77,0.91,0.94,0.89,0.8,0.82,0.76,0.73,0.77,0.7,0.76,0.4,0.39,0.66,0.65,0.68,0.64,0.67,0.77,0.72,0.8,0.69,0.72,0.76,0.7,0.72,0.7,0.66,0.64,0.77,0.75,0.74,0.73,0.71,0.72,0.74,0.18]},
 ];
 const scStage=document.getElementById('scStage'), scWrap=document.getElementById('scWrap'), scHint=document.getElementById('scHint');
 const RADIUS=380;
@@ -1658,11 +1710,15 @@ if(hoverCapable){
   document.querySelectorAll('.tp-play').forEach(el=>addMagnetic(el, 0.15));
 }
 
-/* jump straight to a section if the page was loaded with a #hash — all content
-   above is populated by this point, so it's safe to show any section now */
-if(location.hash){
-  const initialKey = location.hash.slice(1);
-  if(sectionMap[initialKey]) goTo(initialKey, false);
+/* jump straight to a section if the page was opened at /vault, /faq … (or an old #hash link);
+   all content above is populated by this point, so it's safe to show any section now */
+{
+  const initialKey=keyFromLocation();
+  if(sectionMap[initialKey]){
+    goTo(initialKey, false);
+    // tidy an old #hash link into the section's real address
+    if(location.hash) history.replaceState(null,'', SECTION_META[initialKey].path+location.search);
+  }
 }
 </script>
 </body>
